@@ -39,5 +39,5 @@ colorPick
 Click any pixel on screen. Output prints the ARGB value:
 
 ```text
-rgb(30, 41, 59)
+argb(30, 41, 59)
 ```
