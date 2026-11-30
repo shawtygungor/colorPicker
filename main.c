@@ -1,13 +1,17 @@
 #include <systemd/sd-bus.h>
 
 #include <errno.h>
+#include <stdlib.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 #include <sys/types.h>
 #include <unistd.h>
 
+#ifndef _cleanup_
 #define _cleanup_(f) __attribute__((cleanup(f)))
+#endif
+
 #define DESTINATION "org.kde.KWin"
 #define PATH        "/ColorPicker"
 #define INTERFACE   "org.kde.kwin.ColorPicker"
@@ -21,6 +25,7 @@ typedef struct {
 
 } RgbColor;
 
+//static int parseByte(const char *s, uint8_t *out)
 static RgbColor getRGB(uint32_t x)
 {
 	return(RgbColor){
@@ -37,7 +42,11 @@ static int log_error(int error, const char *message) {
         return error;
 }
 
-int main(void) {
+int main(int argc, char **argv) {
+
+	// clean this after they're used
+	(void)argc;
+	(void)argv;
 
 	_cleanup_(sd_bus_flush_close_unrefp) sd_bus *bus = NULL;
 	_cleanup_(sd_bus_error_free) sd_bus_error error = SD_BUS_ERROR_NULL;
@@ -62,7 +71,9 @@ int main(void) {
 
 	 RgbColor c = getRGB(ans);
 
-	 printf("argb(%u, %u, %u, %u)\n",c.alpha ,c.red, c.green, c.blue);
+	 printf("Color : \x1b[48;2;%u;%u;%um%*s\x1b[0m\n", c.red, c.green, c.blue, 2, "");
+	 printf("argb : %u, %u, %u, %u\n",c.alpha ,c.red, c.green, c.blue);
+	 printf("Hex : #%02X%02X%02X\n", c.red, c.green, c.blue);
 
 	 return 0;
 }
